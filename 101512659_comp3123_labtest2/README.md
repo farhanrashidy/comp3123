@@ -1,70 +1,31 @@
-# Getting Started with Create React App
+# 101512659_comp3123_labtest2 — Skycast Weather App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+COMP 3123 – Full Stack Development I, Lab Test 2. A React app that shows current weather and a 5-day forecast for any city.
 
-## Available Scripts
+**Live app:** https://comp3123-ydsf.vercel.app
 
-In the project directory, you can run:
+**API used:** OpenWeatherMap — GET /data/2.5/weather and GET /data/2.5/forecast.
 
-### `npm start`
+## Features
+- City search 
+- °C / °F toggle
+- Temperature, condition, icon, feels like, min/max, humidity, wind, pressure, visibility, cloud cover, sunrise/sunset
+- 5-day forecast, weather-based background themes, loading and error states
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## React concepts
+- useState
+- useEffect 
+- useMemo 
+- props across components 
+- RxJS observables 
+- axios.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Setup
+- npx create-react-app 101512659_comp3123_labtest2
+- Create a .env file with API_KEY
+- npm install axios rxjs
+- npm start
 
-### `npm test`
+## Screenshots
+_Add screenshots here._
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
