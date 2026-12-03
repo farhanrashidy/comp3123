@@ -1,4 +1,4 @@
-# 101512659_comp3123_labtest2 — Skycast Weather App
+# 101512659_comp3123_labtest2 — Weather App
 
 COMP 3123 – Full Stack Development I, Lab Test 2. A React app that shows current weather and a 5-day forecast for any city.
 
