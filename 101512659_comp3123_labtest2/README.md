@@ -27,5 +27,7 @@ COMP 3123 – Full Stack Development I, Lab Test 2. A React app that shows curre
 - npm start
 
 ## Screenshots
-_Add screenshots here._
 
+### Home view (Toronto)
+![Home view](screenshots/home.png)
+Shows the current weather, 5-day forecast and details for the default city.
