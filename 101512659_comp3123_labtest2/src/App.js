@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <main data-theme={theme}>
-      <h1>Skycast</h1>
+      <h1>Weather App</h1>
       <SearchBar onSearch={(c) => search$.next(c)} unit={unit} onUnit={setUnit} />
       {error && <p className="error" role="alert">{error}</p>}
       {loading && <p className="muted center">Loading…</p>}
