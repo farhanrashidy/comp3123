@@ -1,74 +1,102 @@
-# COMP3123 Assignment 1 — Employee Management API
+# COMP3123 Assignment 2 
 
-A REST API built with Node.js, Express and Mongoose. Users register and log in to receive a JWT; authenticated users can manage only employees whose `user` reference matches their own account. MongoDB database name is fixed to `comp3123_assignment1`.
+A full stack employee directory using React, Express, MongoDB, and JWT authentication. The browser talks to the Express API; only the backend connects to MongoDB. Each employee is associated with the authenticated account that created it.
 
-## Technologies and structure
+## Project layout
 
-- Node.js 18+, Express 4, MongoDB, Mongoose
-- bcryptjs password hashing, JSON Web Tokens, Helmet, express-rate-limit, express-validator, Morgan
-- `src/config`: database connection; `src/models`: User and Employee; `src/routes`: endpoint maps; `src/controllers`: endpoint logic; `src/middleware`: authentication, validation and errors; `src/validators`: request schemas; `logs/application.log`: local request and event log
-- `postman/COMP3123-Assignment-1.postman_collection.json`: importable request collection
+```text
+Assignment-1/
+├── docker-compose.yml
+├── Dockerfile                 # Express API
+├── frontend/                  # React + Vite application and Nginx image
+├── postman/                   # API collection
+├── src/                       # Express routes, middleware, models, controllers
+├── uploads/                   # Runtime employee images (Docker volume)
+└── logs/                      # Local API logs
+```
 
-## Install and run
+## Run with Docker Compose
 
-1. Install Node.js 18+ and MongoDB Community Server, then start the MongoDB service.
-2. From this folder run `npm install`.
-3. Copy `.env.example` to `.env`. Set `MONGODB_URI` to your local/Atlas connection string, and replace `JWT_SECRET` with a unique random value of at least 32 characters. Never commit `.env`.
-4. Run `npm start` (or `npm run dev` during development). The API listens on `http://localhost:3000` by default.
-5. Import the Postman collection, select the `Local API` environment, and perform signup then login. Copy the login `token` to the collection's `token` variable, or save the token from the login response as a collection variable.
+1. Install Docker Desktop and start it.
+2. Copy `.env.example` to `.env`, then set `JWT_SECRET` to a unique random value of at least 32 characters. Do not commit `.env`.
+3. From this folder run `docker compose up --build`.
+4. Open [http://localhost:8080](http://localhost:8080). MongoDB is available only to the backend on the Compose network; its database is `comp3123_assignment2`.
+5. Stop with `docker compose down`. The MongoDB and uploaded-image volumes remain available. Use `docker compose down -v` only when you intend to delete that local data.
+
+The Compose services are MongoDB, the Express API, and the React/Nginx frontend. Nginx proxies `/api` and `/uploads` to the backend, so the browser uses one origin. Employee images and MongoDB data use named volumes. The API log directory is mounted from `./logs`.
+
+## Run locally without Docker
+
+Install Node.js 20+ and MongoDB Community Server. In this folder, copy `.env.example` to `.env`, configure a private `JWT_SECRET`, and set `MONGODB_URI` to your local MongoDB URI. Then run:
+
+```sh
+npm install
+npm start
+```
+
+In another terminal:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL (normally `http://localhost:5173`). Vite proxies API and image requests to `http://localhost:3000`. The backend listens on port `3000` by default.
 
 ### Environment variables
 
-| Name | Purpose | Default |
+| Variable | Purpose | Default |
 | --- | --- | --- |
-| `PORT` | HTTP port | `3000` |
-| `NODE_ENV` | Runtime mode | `development` |
-| `MONGODB_URI` | MongoDB connection string | local DB shown in `.env.example` |
-| `JWT_SECRET` | HS256 signing key (at least 32 characters) | required |
+| `PORT` | API port | `3000` |
+| `MONGODB_URI` | Backend database connection | local `comp3123_assignment2` URI |
+| `JWT_SECRET` | HS256 signing secret (32+ characters) | Set in `.env` |
 | `JWT_EXPIRES_IN` | Token lifetime | `1h` |
-| `AUTH_RATE_LIMIT_WINDOW_MS` / `AUTH_RATE_LIMIT_MAX` | Signup/login limit window and requests | 900000 / 10 |
-| `API_RATE_LIMIT_WINDOW_MS` / `API_RATE_LIMIT_MAX` | API-wide limit window and requests | 900000 / 100 |
+| `CORS_ORIGIN` | Allowed browser origin(s), comma-separated | `http://localhost:5173` |
+| `AUTH_RATE_LIMIT_WINDOW_MS` / `AUTH_RATE_LIMIT_MAX` | Login/signup request limit | `900000` / `10` |
+| `API_RATE_LIMIT_WINDOW_MS` / `API_RATE_LIMIT_MAX` | API-wide request limit | `900000` / `100` |
+
+The frontend can use `VITE_API_URL` to change its API prefix. For the bundled Nginx image it stays `/api/v1`.
 
 ## API
 
-All request and response bodies are JSON. Errors use `{ "error": { "code": "...", "message": "..." } }`; validation errors also include a `fields` array.
+All routes use `/api/v1`. Login returns a JWT; send it as `Authorization: Bearer <token>` for employee routes. Employee create/update accept `multipart/form-data`; the optional image field is `profile_picture` and is limited to JPEG, PNG, or WebP up to 2 MB.
 
-| Method and path | Auth | Success | Purpose |
+| Method | Endpoint | Auth | Success |
 | --- | --- | --- | --- |
-| `GET /health` | No | 200 | Service health and timestamp |
-| `POST /api/v1/user/signup` | No | 201 | `{ "username", "email", "password" }`; password requires 8+ characters, lower/upper case and a digit |
-| `POST /api/v1/user/login` | No | 200 | `{ "username", "password" }` or `{ "email", "password" }`; returns a Bearer JWT |
-| `GET /api/v1/emp/employees` | Bearer JWT | 200 | List only the current user's employees |
-| `POST /api/v1/emp/employees` | Bearer JWT | 201 | Create an employee; the owner is taken from the verified token |
-| `GET /api/v1/emp/employees/{eid}` | Bearer JWT | 200 | Get an owned employee |
-| `PUT /api/v1/emp/employees/{eid}` | Bearer JWT | 200 | Update an owned employee; owner fields are ignored |
-| `DELETE /api/v1/emp/employees?eid={eid}` | Bearer JWT | 204 | Delete an owned employee; no response body |
+| `POST` | `/user/signup` | No | 201 |
+| `POST` | `/user/login` | No | 200 |
+| `GET` | `/emp/employees` | Bearer | 200 |
+| `POST` | `/emp/employees` | Bearer | 201 |
+| `GET` | `/emp/employees/search?department=Engineering&position=Developer` | Bearer | 200 |
+| `GET` | `/emp/employees/{eid}` | Bearer | 200 |
+| `PUT` | `/emp/employees/{eid}` | Bearer | 200 |
+| `DELETE` | `/emp/employees?eid={eid}` | Bearer | 204 |
+| `GET` | `/health` | No | 200 |
 
-Employee JSON fields: `first_name`, `last_name`, `email`, `position`, `salary`, `date_of_joining` (ISO 8601 date), and `department`. `eid` must be a valid MongoDB ObjectId. An unowned or nonexistent employee returns 404 without revealing which case applies.
+The search accepts department, position, or both, uses case-insensitive literal partial matching, and always includes the authenticated owner in its database query. Empty search results return `{ "employees": [] }`. Unknown and unowned employee IDs both return 404. Employee responses include `profile_picture` as a path under `/uploads/` or an empty string.
 
-## Authentication, ownership, and security
+## Security and implementation notes
 
-Signup stores passwords only after bcrypt hashing (12 rounds). The schema excludes the password by default, and user responses never serialize it. Login accepts a username or email and returns an HS256 JWT. Send it as `Authorization: Bearer <jwt>`. Employee routes reject missing, invalid, or expired tokens with 401.
+- Passwords are hashed with bcrypt; signup validation and duplicate checks run on the API.
+- JWT-protected employee routes take ownership from the verified token, never from request fields.
+- Employee list, read, update, delete, and search are owner-scoped. Updates whitelist editable fields.
+- Upload names are generated by the server, file size is capped, allowed image signatures are checked, and files are served from `/uploads`.
+- Helmet, CORS allowlisting, request validation, authentication and API rate limits, and centralized JSON error handling are enabled.
+- Axios attaches the bearer token and clears the session on 401. Protected pages redirect to sign-in.
+- Morgan and application events are written to `logs/application.log` locally. Passwords and authorization headers are not logged. Docker uses the same mounted log path.
+- The `GET /health` response includes service status and a timestamp.
 
-Employee list, read, update, and delete queries all include both employee `_id` (where applicable) and the authenticated user's `user` ID. Creation sets `user` from the token, never from request JSON. Updates whitelist employee fields, preventing ownership reassignment. A user therefore cannot enumerate, view, edit, or delete another user's employee.
+## Postman and evidence
 
-Helmet sets standard HTTP security headers. Authentication requests are limited to 10 per 15 minutes by default; all `/api` traffic is limited to 100 per 15 minutes. Exceeding either limit returns JSON 429 and writes a rate-limit event to the local log. Tune both via environment variables. Express-validator checks required fields, lengths, email, salary, dates and IDs before controller work. A centralized error handler returns JSON and avoids stack traces. `.env` keeps credentials outside source control; `.env.example` contains placeholders only.
+Import `postman/COMP3123-Assignment-2.postman_collection.json`. Set `baseUrl` to `http://localhost:3000/api/v1`, create two test users, and save each login token to `token` and `otherToken`. The collection includes auth, employee CRUD, search, and cross-account access examples. Use sample credentials only.
 
-## Logging and health
+Before submission, capture genuine evidence from your running app and MongoDB: two-user ownership tests, password hashes, employee `profile_picture`, signup/login and validation, CRUD/search, accepted and rejected uploads, logout/protected-route redirect, a 429 response, `/health`, and local logs. Do not fabricate screenshots or include secrets or real personal information. The existing `screenshots/README.md` describes the required evidence folder.
 
-Requests, startup, auth outcomes, validation failures, rate limiting, employee changes and errors are appended to `logs/application.log`. Passwords and Authorization headers/tokens are not logged. The `.gitignore` excludes generated logs; the log directory is created at startup. `GET /health` returns HTTP 200 with `{ "status": "ok", "service": "comp3123-assignment1-api", "timestamp": "..." }` when the process is serving requests. Database connection is checked at startup.
+## Before submitting
 
-## Postman verification and evidence
-
-The included collection covers health, signup, duplicate signup, invalid signup, username/email login, invalid login, employee CRUD, missing/invalid JWT, bad ID, malformed employee inputs, cross-user attempts, and repeated login attempts for rate limiting. Run requests with a live MongoDB instance. To demonstrate isolation, create two separate accounts, create an employee with each token, then try User A's token against User B's employee read/update/delete and repeat in reverse. Those operations should return 404; each user's list should contain only their own employee. After more than the configured authentication limit, login should return 429.
-
-The `screenshots/` folder explains the required genuine evidence: MongoDB database/collections and ownership/hash, signup/login (redact JWT), employee CRUD, validation, rate limit, Helmet headers, health check, local log, and two-user access tests. Screenshots cannot be captured until you run the app against a MongoDB instance and use a client such as Postman or MongoDB Compass. Add them before submission; do not expose secrets.
-
-## Submission checklist
-
-- [ ] Run and verify each Postman request against MongoDB; save screenshots into `screenshots/`.
-- [ ] Add the public GitHub URL after creating `Student#_COMP3123_Assignment1` using your student number; use regular commits.
-- [ ] If submitting a ZIP, exclude `node_modules/` and `.env`.
-- [ ] Supply safe sample marking credentials separately and never reuse real passwords.
-
-The source project is prepared locally. Publishing a public GitHub repository and capturing live MongoDB/client screenshots require your GitHub account, student number, and a running database/client; no credentials or fabricated evidence are included here.
+- Update and commit the npm lockfiles after installing dependencies (`npm install` in the root and `frontend/`).
+- Run the application against MongoDB, exercise the flows above, and update the Postman environment/token variables.
+- Add your public repository link and any live deployment URLs. GitHub publishing and real screenshots require your account and a running database; none are invented here.
+- Zip the project without either `node_modules` directory or `.env`.
+- Complete the course AI Usage Declaration and follow the course academic-integrity rules. Be prepared to explain the API, token handling, ownership checks, search, image uploads, CORS, and Compose service connections.

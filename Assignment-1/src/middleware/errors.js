@@ -14,12 +14,13 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
-  const status =
-    err.status || (err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500);
+  const isUploadError = err.name === 'MulterError' || /Only JPEG, PNG, and WebP|not a valid JPEG, PNG, or WebP/.test(err.message || '');
+  const status = err.status || (isUploadError || err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500);
   const fields = err.name === 'ValidationError'
     ? Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }))
     : undefined;
-  const message = status >= 500 ? 'An unexpected server error occurred' : err.message;
+  const message = status >= 500 ? 'An unexpected server error occurred'
+    : (err.code === 'LIMIT_FILE_SIZE' ? 'Profile picture must be 2 MB or smaller' : err.message);
   req.log?.('error', `request_failed status=${status} code=${err.code || err.name || 'ERROR'}`);
   res.status(status).json({
     error: {

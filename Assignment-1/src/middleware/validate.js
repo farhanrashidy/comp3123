@@ -1,4 +1,6 @@
 const { validationResult } = require('express-validator');
+const fs = require('fs');
+const path = require('path');
 
 // Return validation errors collected by express-validator.
 function validate(req, res, next) {
@@ -6,6 +8,8 @@ function validate(req, res, next) {
   if (result.isEmpty()) {
     return next();
   }
+
+  if (req.file) fs.unlink(path.join(__dirname, '..', '..', 'uploads', req.file.filename), () => {});
 
   const errors = result
     .array()

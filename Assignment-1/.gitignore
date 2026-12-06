@@ -5,4 +5,7 @@ screenshots/*
 !screenshots/README.md
 *.zip
 .DS_Store
-.env.example
+uploads/*
+!uploads/.gitkeep
+frontend/node_modules/
+frontend/dist/

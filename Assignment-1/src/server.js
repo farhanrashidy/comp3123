@@ -14,7 +14,7 @@ async function start() {
 
   // Start listening and record the server startup event.
   app.listen(port, () => {
-    const line = `${new Date().toISOString()} INFO server_started port=${port} database=comp3123_assignment1\n`;
+    const line = `${new Date().toISOString()} INFO server_started port=${port} database=comp3123_assignment2\n`;
     require('fs').appendFileSync(
       require('path').join(__dirname, '..', 'logs', 'application.log'),
       line,

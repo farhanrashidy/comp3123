@@ -46,4 +46,11 @@ const employeeFields = [
 const employeeId = [param('eid').isMongoId().withMessage('A valid employee ID is required')];
 const deleteId = [query('eid').isMongoId().withMessage('A valid employee ID is required')];
 
-module.exports = { signup, login, employeeFields, employeeId, deleteId };
+const employeeSearch = [
+  query('department').optional().trim().isLength({ min: 1, max: 100 }),
+  query('position').optional().trim().isLength({ min: 1, max: 100 }),
+  query().custom((value) => Boolean(value.department || value.position))
+    .withMessage('Provide a department or position to search'),
+];
+
+module.exports = { signup, login, employeeFields, employeeId, deleteId, employeeSearch };
